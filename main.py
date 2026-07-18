@@ -103,3 +103,7 @@ async def create_Session(payload: CreateSessionRequest):
         questions=[q["question"] for q in state.data],
         current_question_index=state.current_question_index,
     )
+@app.get("/sessions/{session_id}")
+async def get_session(session_id:str):
+    state = sessions.get(session_id)
+    return state
