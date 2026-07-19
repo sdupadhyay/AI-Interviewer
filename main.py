@@ -68,6 +68,28 @@ Feedback: [Your detailed feedback here]
 """
 )
 
+FINAL_REPORT_PROMPT = ChatPromptTemplate.from_template(
+    """
+You are an expert technical interviewer creating a comprehensive interview report.
+
+Job Role: {job_role}
+Experience Level: {experience} years
+
+Interview Results:
+{interview_results}
+
+Create a professional final report including:
+1. Overall assessment
+2. Strengths identified
+3. Areas for improvement
+4. Technical competency score (average of all scores)
+5. Recommendation (Pass/Fail/Consider with conditions)
+6. Detailed breakdown of each question
+
+Format as a professional report.
+"""
+)
+
 
 # Functions
 def generate_questions(job_role: str, experience: int):
@@ -93,6 +115,27 @@ def evaulate_answers(job_role: str, experience: int, question: str, answer: str)
     return raw
 
 
+def build_final_report(job_role: str, experience: int, data: List[dict]):
+    # Formate text to pass to the final report prompt
+    interview_result = []
+    for i, row in enumerate(data, start=1):
+        interview_result.append(
+            f"Question {i}: {row.get("question","")} \n"
+            f"Answer {i}: {row.get("answer","")} \n"
+            f"Feedback {i}: {row.get("feedback","")} \n" + ("-" * 50) + "\n"
+        )
+    results_blob = "\n".join(interview_result)
+    chain = FINAL_REPORT_PROMPT | llm | parser
+    final_report = chain.invoke(
+        {
+            "job_role": job_role,
+            "experience": experience,
+            "interview_results": results_blob,
+        }
+    )
+    return final_report
+
+
 class CreateSessionRequest(BaseModel):
     job_role: str = Field(..., examples=["React Developer"])
     experience: int = Field(..., examples=[1])
@@ -103,6 +146,7 @@ class SessionState(BaseModel):
     experience: int
     current_question_index: int
     data: List[dict]
+    final_report: Optional[str] = None
 
 
 class CreateSessionResponse(BaseModel):
@@ -189,6 +233,10 @@ async def submit_answer(session_id: str, payload: SubmitAnswerRequest):
     if state.current_question_index < 2:
         next_question_index = state.current_question_index
         next_question = state.data[next_question_index]["question"]
+    else:
+        state.final_report = build_final_report(
+            state.job_role, state.experience, state.data
+        )
     # saving to in memory db
     sessions[session_id] = state
     return SubmitAnswerModel(
@@ -198,3 +246,14 @@ async def submit_answer(session_id: str, payload: SubmitAnswerRequest):
         next_question_idx=next_question_index,
         next_question=next_question,
     )
+
+@app.get("/sessions/{session_id}/report")
+async def get_final_report(session_id: str):
+    state = sessions.get(session_id)
+    if not state:
+        return {"msg": "Session not found"}
+    if state.final_report is None:
+        return {"msg": "Final report not generated yet"}
+    return {"final_report": state.final_report}
+
+    
