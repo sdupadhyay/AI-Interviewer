@@ -3,13 +3,18 @@ from dotenv import load_dotenv
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_google_genai import ChatGoogleGenerativeAI
-
+from langchain_groq import ChatGroq
 load_dotenv()
 
 GEMINI_KEY = os.getenv("GEMINI_KEY")
-
+GROQ_KEY = os.getenv("GROQ_KEY")
 # Initialize LLM
-llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", api_key=GEMINI_KEY)
+# llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", api_key=GEMINI_KEY)
+llm = ChatGroq(
+    model="llama-3.3-70b-versatile",
+    temperature=0,
+    api_key=GROQ_KEY,
+)
 parser = StrOutputParser()
 
 # Prompts

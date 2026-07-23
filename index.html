@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Interviewer - Technical Assessment Platform</title>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- MarkedJS for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        outfit: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: 'var(--brand-50)',
+                            100: 'var(--brand-100)',
+                            200: 'var(--brand-200)',
+                            300: 'var(--brand-300)',
+                            400: 'var(--brand-400)',
+                            500: 'var(--brand-500)',
+                            600: 'var(--brand-600)',
+                            700: 'var(--brand-700)',
+                            800: 'var(--brand-800)',
+                            900: 'var(--brand-900)',
+                            950: 'var(--brand-950)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            /* Active Theme: Premium Bronze & Warm Brown Palette */
+            --brand-50: #fdfbf7;
+            --brand-100: #f6f0e5;
+            --brand-200: #ebdcc6;
+            --brand-300: #dac09e;
+            --brand-400: #c59e73;
+            --brand-500: #b28151;
+            --brand-600: #a47043;
+            --brand-700: #895834;
+            --brand-800: #6e462b;
+            --brand-900: #5a3924;
+            --brand-950: #301d11;
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(229, 231, 235, 0.7);
+        }
+        .glow-effect {
+            box-shadow: 0 20px 40px -15px rgba(178, 129, 81, 0.15), 0 0 1px 1px rgba(178, 129, 81, 0.05);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Rich text styling for the AI Evaluation report */
+        #report-content h1 { font-size: 1.5rem; font-weight: 700; margin-top: 1.25rem; margin-bottom: 0.75rem; color: var(--brand-900); font-family: 'Outfit', sans-serif; }
+        #report-content h2 { font-size: 1.25rem; font-weight: 700; margin-top: 1.25rem; margin-bottom: 0.5rem; color: var(--brand-800); font-family: 'Outfit', sans-serif; }
+        #report-content h3 { font-size: 1.1rem; font-weight: 600; margin-top: 1rem; margin-bottom: 0.5rem; color: var(--brand-700); }
+        #report-content p { margin-bottom: 0.75rem; line-height: 1.6; }
+        #report-content ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 0.75rem; }
+        #report-content ol { list-style-type: decimal; padding-left: 1.5rem; margin-bottom: 0.75rem; }
+        #report-content li { margin-bottom: 0.25rem; }
+        #report-content strong { font-weight: 600; color: var(--brand-900); }
+        #report-content hr { border: 0; border-top: 1px solid rgba(229, 231, 235, 0.7); margin: 1.25rem 0; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-stone-100 via-stone-50 to-orange-50/20 min-h-screen text-stone-800 selection:bg-brand-500 selection:text-white flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="w-full max-w-7xl mx-auto px-6 py-6 flex items-center justify-between border-b border-stone-200/50">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-500 to-brand-700 flex items-center justify-center shadow-lg shadow-brand-500/20">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+            </div>
+            <span class="font-outfit font-bold text-xl tracking-tight bg-gradient-to-r from-brand-900 via-brand-800 to-stone-700 bg-clip-text text-transparent">AI Interviewer</span>
+        </div>
+        <div class="flex items-center space-x-2 text-xs text-stone-600 bg-white border border-stone-200 px-3 py-1.5 rounded-full shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>API Online</span>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow w-full max-w-4xl mx-auto px-6 py-12 flex flex-col items-center justify-center">
+        
+        <!-- Welcome Screen -->
+        <section id="welcome-screen" class="w-full glass-panel glow-effect rounded-3xl p-8 md:p-12 transition-all duration-300">
+            <div class="text-center max-w-xl mx-auto mb-10">
+                <h1 class="font-outfit font-extrabold text-4xl md:text-5xl tracking-tight bg-gradient-to-r from-stone-900 via-stone-850 to-brand-900 bg-clip-text text-transparent mb-4">
+                    Next-Gen Technical Assessments
+                </h1>
+                <p class="text-stone-500 text-base md:text-lg leading-relaxed font-light">
+                    Test your expertise with our AI-powered technical interviewer. Receive customized questions and an overall evaluation report.
+                </p>
+            </div>
+
+            <form id="start-form" class="space-y-6 max-w-md mx-auto">
+                <div class="space-y-2">
+                    <label for="job-role" class="text-xs font-semibold uppercase tracking-wider text-stone-500">Job Role / Technology</label>
+                    <input type="text" id="job-role" required placeholder="e.g. React Developer, Python Backend, DevOps"
+                        class="w-full px-4 py-3.5 bg-stone-50 border border-stone-200/80 rounded-xl focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none text-stone-800 placeholder:text-stone-400 focus:bg-white transition-all shadow-sm">
+                </div>
+
+                <div class="space-y-2">
+                    <label for="experience" class="text-xs font-semibold uppercase tracking-wider text-stone-500">Years of Experience</label>
+                    <input type="number" id="experience" required min="0" max="30" placeholder="e.g. 3"
+                        class="w-full px-4 py-3.5 bg-stone-50 border border-stone-200/80 rounded-xl focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none text-stone-800 placeholder:text-stone-400 focus:bg-white transition-all shadow-sm">
+                </div>
+
+                <button type="submit" id="start-btn"
+                    class="w-full py-4 bg-gradient-to-r from-brand-500 to-brand-700 hover:from-brand-600 hover:to-brand-800 text-white font-semibold rounded-xl transition-all shadow-md hover:shadow-brand-500/20 active:scale-[0.98] flex items-center justify-center space-x-2">
+                    <span>Start AI Interview</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+            </form>
+        </section>
+
+        <!-- Loading Screen (Questions Generation) -->
+        <section id="loading-screen" class="hidden w-full max-w-md text-center py-16 space-y-6">
+            <div class="relative w-20 h-20 mx-auto">
+                <div class="absolute inset-0 rounded-full border-4 border-brand-500/10"></div>
+                <div class="absolute inset-0 rounded-full border-4 border-brand-500 border-t-transparent animate-spin"></div>
+            </div>
+            <div class="space-y-2">
+                <h3 class="font-outfit text-xl font-semibold text-stone-800" id="loading-title">Generating Questions...</h3>
+                <p class="text-stone-500 text-sm font-light">LLM is tailoring technical questions for your experience level.</p>
+            </div>
+        </section>
+
+        <!-- Interview Screen -->
+        <section id="interview-screen" class="hidden w-full glass-panel glow-effect rounded-3xl p-8 md:p-12 transition-all duration-300">
+            <!-- Progress Bar -->
+            <div class="flex items-center justify-between mb-8 text-xs font-semibold tracking-wider text-stone-500">
+                <span id="question-indicator">QUESTION 1 OF 2</span>
+                <span class="px-2.5 py-1 bg-brand-500/10 text-brand-700 border border-brand-500/20 rounded-full" id="role-badge">React Developer</span>
+            </div>
+            <div class="w-full bg-stone-200 rounded-full h-1.5 mb-10 overflow-hidden">
+                <div id="progress-bar" class="bg-gradient-to-r from-brand-500 to-brand-700 h-full transition-all duration-300" style="width: 50%;"></div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="space-y-8">
+                <h2 id="question-text" class="font-outfit font-medium text-xl md:text-2xl text-stone-850 leading-relaxed">
+                    <!-- Dynamic Question Text -->
+                </h2>
+
+                <form id="answer-form" class="space-y-6">
+                    <div class="space-y-2">
+                        <label for="answer-input" class="text-xs font-semibold uppercase tracking-wider text-stone-500">Your Answer</label>
+                        <textarea id="answer-input" required rows="6" placeholder="Type your detailed explanation here..."
+                            class="w-full px-4 py-3.5 bg-stone-50 border border-stone-200/80 rounded-xl focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none text-stone-800 placeholder:text-stone-400 focus:bg-white transition-all resize-none shadow-sm"></textarea>
+                    </div>
+
+                    <button type="submit" id="submit-answer-btn"
+                        class="w-full py-4 bg-gradient-to-r from-brand-500 to-brand-700 hover:from-brand-600 hover:to-brand-800 text-white font-semibold rounded-xl transition-all shadow-md hover:shadow-brand-500/20 active:scale-[0.98] flex items-center justify-center space-x-2">
+                        <span id="submit-btn-text">Submit Answer</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Report Screen -->
+        <section id="report-screen" class="hidden w-full glass-panel glow-effect rounded-3xl p-8 md:p-12 transition-all duration-300 space-y-10">
+            <div class="text-center space-y-2 border-b border-stone-200/60 pb-8">
+                <div class="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <h2 class="font-outfit font-extrabold text-3xl text-stone-900">Interview Completed!</h2>
+                <p class="text-stone-500 text-sm">Your technical responses have been evaluated by the LLM.</p>
+            </div>
+
+            <!-- Report Text Box -->
+            <div class="space-y-4">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-500">AI Evaluation Report</h3>
+                <div id="report-content" class="bg-stone-50/50 border border-stone-200/80 rounded-2xl p-6 text-stone-700 leading-relaxed max-h-[500px] overflow-y-auto">
+                    <!-- Dynamic HTML Parsed Markdown Content -->
+                </div>
+            </div>
+
+            <!-- Individual Feedbacks list -->
+            <div class="space-y-6">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-500">Individual Question Breakdown</h3>
+                <div id="feedback-list" class="space-y-4">
+                    <!-- Dynamic Feedbacks list -->
+                </div>
+            </div>
+
+            <!-- Restart Button -->
+            <button id="restart-btn"
+                class="w-full py-4 bg-stone-50 hover:bg-stone-100 border border-stone-200 hover:border-stone-300 text-stone-700 hover:text-stone-950 font-semibold rounded-xl shadow-sm transition-all active:scale-[0.98] flex items-center justify-center space-x-2">
+                <span>Start Another Interview</span>
+            </button>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full text-center py-6 border-t border-stone-200/50 text-xs text-stone-500">
+        &copy; 2026 AI Interviewer Inc. Powered by LangGraph & LLM.
+    </footer>
+
+    <!-- App Logic Script -->
+    <script>
+        const API_BASE = '/sessions';
+        
+        let state = {
+            sessionId: null,
+            questions: [],
+            currentQuestionIdx: 0,
+            jobRole: '',
+            experience: 0
+        };
+
+        // DOM elements
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const loadingScreen = document.getElementById('loading-screen');
+        const interviewScreen = document.getElementById('interview-screen');
+        const reportScreen = document.getElementById('report-screen');
+
+        const startForm = document.getElementById('start-form');
+        const answerForm = document.getElementById('answer-form');
+        
+        const loadingTitle = document.getElementById('loading-title');
+        
+        const questionIndicator = document.getElementById('question-indicator');
+        const roleBadge = document.getElementById('role-badge');
+        const progressBar = document.getElementById('progress-bar');
+        const questionText = document.getElementById('question-text');
+        const answerInput = document.getElementById('answer-input');
+        const submitBtnText = document.getElementById('submit-btn-text');
+        const submitAnswerBtn = document.getElementById('submit-answer-btn');
+
+        const reportContent = document.getElementById('report-content');
+        const feedbackList = document.getElementById('feedback-list');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // Form Submission - Start Session
+        startForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const jobRole = document.getElementById('job-role').value.trim();
+            const experience = parseInt(document.getElementById('experience').value);
+
+            showScreen(loadingScreen);
+            loadingTitle.innerText = "Generating Questions...";
+
+            try {
+                const response = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ job_role: jobRole, experience: experience })
+                });
+                
+                if (!response.ok) throw new Error('Failed to create session');
+
+                const data = await response.json();
+                
+                state.sessionId = data.sessionId;
+                state.questions = data.questions;
+                state.currentQuestionIdx = data.current_question_index;
+                state.jobRole = data.job_role;
+                state.experience = data.experience;
+
+                startInterview();
+            } catch (err) {
+                alert('Error creating session. Please try again.');
+                showScreen(welcomeScreen);
+            }
+        });
+
+        // Start Interview Loop
+        function startInterview() {
+            roleBadge.innerText = state.jobRole;
+            loadQuestion();
+            showScreen(interviewScreen);
+        }
+
+        // Load Active Question
+        function loadQuestion() {
+            const idx = state.currentQuestionIdx;
+            questionIndicator.innerText = `QUESTION ${idx + 1} OF ${state.questions.length}`;
+            questionText.innerText = state.questions[idx];
+            answerInput.value = '';
+            
+            // Progress Bar
+            const percent = ((idx) / state.questions.length) * 100;
+            progressBar.style.width = `${percent}%`;
+
+            submitBtnText.innerText = "Submit Answer";
+            submitAnswerBtn.disabled = false;
+        }
+
+        // Submit Answer Form
+        answerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const answer = answerInput.value.trim();
+
+            submitBtnText.innerText = "Submitting...";
+            submitAnswerBtn.disabled = true;
+
+            try {
+                const isLastQuestion = state.currentQuestionIdx === state.questions.length - 1;
+                
+                if (isLastQuestion) {
+                    showScreen(loadingScreen);
+                    loadingTitle.innerText = "Compiling Report & Evaluating...";
+                }
+
+                const response = await fetch(`${API_BASE}/${state.sessionId}/answers`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ answer: answer })
+                });
+
+                if (!response.ok) throw new Error('Failed to submit answer');
+
+                const data = await response.json();
+
+                if (data.next_question_idx !== null) {
+                    // Load next question
+                    state.currentQuestionIdx = data.next_question_idx;
+                    loadQuestion();
+                    showScreen(interviewScreen);
+                } else {
+                    // Complete! Load Final Report
+                    await loadReport();
+                }
+            } catch (err) {
+                alert('Error submitting answer. Please try again.');
+                submitBtnText.innerText = "Submit Answer";
+                submitAnswerBtn.disabled = false;
+                showScreen(interviewScreen);
+            }
+        });
+
+        // Load Final Report
+        async function loadReport() {
+            try {
+                // 1. Fetch report details
+                const reportRes = await fetch(`${API_BASE}/${state.sessionId}/report`);
+                const reportData = await reportRes.json();
+
+                // 2. Fetch session details (for feedbacks breakdown)
+                const sessionRes = await fetch(`${API_BASE}/${state.sessionId}`);
+                const sessionData = await sessionRes.json();
+
+                // Render report markdown content parsed into HTML elements
+                reportContent.innerHTML = marked.parse(reportData.final_report);
+
+                // Render feedbacks list
+                feedbackList.innerHTML = '';
+                sessionData.data.forEach((item, index) => {
+                    const feedbackCard = document.createElement('div');
+                    feedbackCard.className = 'bg-white border border-stone-200/80 shadow-md shadow-stone-100/50 rounded-2xl p-5 space-y-3';
+                    
+                    // Parse individual question feedback as well
+                    const parsedFeedback = marked.parse(item.feedback);
+                    
+                    feedbackCard.innerHTML = `
+                        <div class="flex items-start justify-between">
+                            <span class="text-xs font-semibold px-2 py-0.5 bg-brand-500/10 text-brand-700 border border-brand-500/20 rounded-full">Q${index + 1}</span>
+                        </div>
+                        <h4 class="font-outfit font-medium text-stone-900">${item.question}</h4>
+                        <div class="bg-stone-50 border border-stone-200/50 rounded-xl p-3 text-xs text-stone-500">
+                            <strong>Your Answer:</strong> ${item.answer}
+                        </div>
+                        <div id="item-feedback-${index}" class="text-sm text-stone-700 leading-relaxed border-t border-stone-200/50 pt-3 mt-1">
+                            ${parsedFeedback}
+                        </div>
+                    `;
+                    feedbackList.appendChild(feedbackCard);
+                });
+
+                showScreen(reportScreen);
+            } catch (err) {
+                console.error(err);
+                alert('Error generating report. Please check again.');
+                showScreen(welcomeScreen);
+            }
+        }
+
+        // Restart Interview
+        restartBtn.addEventListener('click', () => {
+            startForm.reset();
+            state = {
+                sessionId: null,
+                questions: [],
+                currentQuestionIdx: 0,
+                jobRole: '',
+                experience: 0
+            };
+            showScreen(welcomeScreen);
+        });
+
+        // Utility: Show target screen
+        function showScreen(screen) {
+            welcomeScreen.classList.add('hidden');
+            loadingScreen.classList.add('hidden');
+            interviewScreen.classList.add('hidden');
+            reportScreen.classList.add('hidden');
+
+            screen.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
