@@ -30,7 +30,7 @@ A stateful, portfolio-grade technical interviewing platform built with **FastAPI
 
 Below is the walk-through demonstration of the AI Interviewer in action.
 
-[![Watch Demo](assets/image_1.png)](https://drive.google.com/file/d/YOUR_FILE_ID/view)
+[![Watch Demo](assets/thumbail.png)](https://drive.google.com/file/d/1hCYW5RAUPyPih4Eo94N4L_phZYeN8YBw/view?usp=sharing)
 
 <p align="center">
   <video src="./assets/ai_intreview.mov" width="100%" controls>
