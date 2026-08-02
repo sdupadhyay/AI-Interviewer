@@ -25,7 +25,8 @@ A stateful, portfolio-grade technical interviewing platform built with **FastAPI
 
 | Detailed Evaluation & Report | Demo Video |
 | --- | --- |
-| *[Add Report Screen Screenshot]* | *[Add Demo Video or GIF Link]* |
+| *[Add Report Screen Screenshot]* | <video src="./assets/ai_intreview.mov" width="100%" controls><a href="./assets/ai_intreview.mov">Watch Demo Video</a></video> |
+
 
 ---
 
