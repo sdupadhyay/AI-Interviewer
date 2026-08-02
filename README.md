@@ -14,19 +14,30 @@ A stateful, portfolio-grade technical interviewing platform built with **FastAPI
 
 ---
 
-## 🎨 User Interface (Screenshots & Demo)
+## 🎨 User Interface & Demo
 
-> [!NOTE]
-> *Working demo screenshots and videos will be showcased below.*
+### Screenshots
 
 | Configure Role & Experience | Interactive Chat Session |
 | --- | --- |
 | *[Add Setup Screen Screenshot]* | *[Add Active Interview Screen Screenshot]* |
 
-| Detailed Evaluation & Report | Demo Video |
-| --- | --- |
-| *[Add Report Screen Screenshot]* | <video src="./assets/ai_intreview.mov" width="100%" controls><a href="./assets/ai_intreview.mov">Watch Demo Video</a></video> |
+| Detailed Evaluation & Report |
+| --- |
+| *[Add Report Screen Screenshot]* |
 
+### Working Demo Video
+
+Below is the walk-through demonstration of the AI Interviewer in action. 
+
+> [!TIP]
+> *If your local markdown previewer blocks the embedded video player below, you can click here to **[Open/Download the Demo Video](./assets/ai_intreview.mov)** directly.*
+
+<p align="center">
+  <video src="./assets/ai_intreview.mov" width="100%" controls>
+    Your browser does not support the video tag. Please click the link above to view the video.
+  </video>
+</p>
 
 ---
 
