@@ -1,2 +1,8 @@
 fastapi
 uvicorn
+langchain
+langchain_google_genai
+dotenv
+langchain_core
+langgraph
+langchain_groq
