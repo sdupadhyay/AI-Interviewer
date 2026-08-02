@@ -6,11 +6,11 @@ A stateful, portfolio-grade technical interviewing platform built with **FastAPI
 
 ## 🚀 Key Features
 
-*   🎯 **Dynamic Question Generation** – Generates custom technical questions tailored dynamically to a candidate's target job role and experience level.
-*   ⚡ **Concurrent LLM Evaluation** – Leverages Python's `ThreadPoolExecutor` to evaluate all candidate answers in parallel, minimizing final report generation latency.
-*   🔄 **Stateful Pause & Resume** – Bridges stateless HTTP APIs with stateful agent workflows using LangGraph interrupts and state checkpointing (`MemorySaver`).
-*   📊 **Comprehensive Performance Reports** – Delivers a structured final assessment detailing overall competency scores, key strengths, areas for improvement, and a final recommendation.
-*   💎 **Premium Glassmorphic Frontend** – Responsive, client-side UI styled with a modern bronze/warm stone palette, typography using Google Fonts (Inter & Outfit), and markdown-rendered evaluation reports.
+- 🎯 **Dynamic Question Generation** – Generates custom technical questions tailored dynamically to a candidate's target job role and experience level.
+- ⚡ **Concurrent LLM Evaluation** – Leverages Python's `ThreadPoolExecutor` to evaluate all candidate answers in parallel, minimizing final report generation latency.
+- 🔄 **Stateful Pause & Resume** – Bridges stateless HTTP APIs with stateful agent workflows using LangGraph interrupts and state checkpointing (`MemorySaver`).
+- 📊 **Comprehensive Performance Reports** – Delivers a structured final assessment detailing overall competency scores, key strengths, areas for improvement, and a final recommendation.
+- 💎 **Premium Glassmorphic Frontend** – Responsive, client-side UI styled with a modern bronze/warm stone palette, typography using Google Fonts (Inter & Outfit), and markdown-rendered evaluation reports.
 
 ---
 
@@ -18,20 +18,19 @@ A stateful, portfolio-grade technical interviewing platform built with **FastAPI
 
 ### Screenshots
 
-| Configure Role & Experience | Interactive Chat Session |
-| --- | --- |
-| *[Add Setup Screen Screenshot]* | *[Add Active Interview Screen Screenshot]* |
+| Configure Role & Experience     | Interactive Chat Session                   |
+| ------------------------------- | ------------------------------------------ |
+| _[Add Setup Screen Screenshot]_ | _[Add Active Interview Screen Screenshot]_ |
 
-| Detailed Evaluation & Report |
-| --- |
-| *[Add Report Screen Screenshot]* |
+| Detailed Evaluation & Report     |
+| -------------------------------- |
+| _[Add Report Screen Screenshot]_ |
 
 ### Working Demo Video
 
-Below is the walk-through demonstration of the AI Interviewer in action. 
+Below is the walk-through demonstration of the AI Interviewer in action.
 
-> [!TIP]
-> *If your local markdown previewer blocks the embedded video player below, you can click here to **[Open/Download the Demo Video](./assets/ai_intreview.mov)** directly.*
+[![Watch Demo](assets/image_1.png)](https://drive.google.com/file/d/YOUR_FILE_ID/view)
 
 <p align="center">
   <video src="./assets/ai_intreview.mov" width="100%" controls>
@@ -100,22 +99,20 @@ Below is the workflow diagram showing how each LangGraph node reads or writes to
   <img src="./assets/workflow.png" alt="LangGraph Workflow" />
 </p>
 
-
 ### Trace Step-by-Step
 
-
 1.  **`POST /sessions`**:
-    *   Initializes the state dictionary and runs `interview_graph.invoke(initial_state, config=config)`.
-    *   LangGraph runs `get_job_role_and_experience` $\rightarrow$ `generate_questions` (generates the interview questions) $\rightarrow$ `ask_question`.
-    *   Because `ask_question` is configured in `interrupt_after=["ask_question"]`, the graph **pauses**, persists all state variables to memory (`MemorySaver` indexed by `thread_id`), and returns.
-    *   FastAPI fetches the questions from the state and sends them back to the frontend.
+    - Initializes the state dictionary and runs `interview_graph.invoke(initial_state, config=config)`.
+    - LangGraph runs `get_job_role_and_experience` $\rightarrow$ `generate_questions` (generates the interview questions) $\rightarrow$ `ask_question`.
+    - Because `ask_question` is configured in `interrupt_after=["ask_question"]`, the graph **pauses**, persists all state variables to memory (`MemorySaver` indexed by `thread_id`), and returns.
+    - FastAPI fetches the questions from the state and sends them back to the frontend.
 2.  **`POST /sessions/{session_id}/answers`**:
-    *   The candidate submits their answer text.
-    *   FastAPI retrieves the current session state, updates the data payload with the new answer, and updates the checkpoint: `interview_graph.update_state(config, {"data": updated_data})`.
-    *   FastAPI executes `interview_graph.invoke(None, config=config)`. Passing `None` instructs LangGraph to **resume** execution from its last checkpoint.
-    *   LangGraph executes `advance_question_node` and evaluates `should_continue_interview`.
-        *   **Continue**: Loops back to `ask_question` and pauses again.
-        *   **Complete**: Transitions to `evaluate_all_answers` where all candidate answers are scored in parallel using a thread pool. It then runs `generate_final_report` and transitions to `END`.
+    - The candidate submits their answer text.
+    - FastAPI retrieves the current session state, updates the data payload with the new answer, and updates the checkpoint: `interview_graph.update_state(config, {"data": updated_data})`.
+    - FastAPI executes `interview_graph.invoke(None, config=config)`. Passing `None` instructs LangGraph to **resume** execution from its last checkpoint.
+    - LangGraph executes `advance_question_node` and evaluates `should_continue_interview`.
+      - **Continue**: Loops back to `ask_question` and pauses again.
+      - **Complete**: Transitions to `evaluate_all_answers` where all candidate answers are scored in parallel using a thread pool. It then runs `generate_final_report` and transitions to `END`.
 
 ---
 
@@ -124,7 +121,9 @@ Below is the workflow diagram showing how each LangGraph node reads or writes to
 In standard scripts, LangGraph workflows run synchronously from start to finish. In web APIs, we bridge stateless endpoints and stateful agent graphs using the following pattern:
 
 ### 1. Enable Stateful Checkpointing
+
 To persist session states between disconnected HTTP requests, compile the graph with a checkpointer:
+
 ```python
 from langgraph.checkpoint.memory import MemorySaver
 
@@ -133,22 +132,28 @@ compiled_graph = workflow.compile(checkpointer=memory)
 ```
 
 ### 2. Isolate Sessions with Thread Configurations
+
 Generate a unique thread/session ID for each candidate. Pass it on every graph call to separate concurrent interviews:
+
 ```python
 config = {"configurable": {"thread_id": "session_or_candidate_uuid"}}
 ```
 
 ### 3. Use Interrupts to Wait for User Input
+
 Configure your graph compilation to halt before or after nodes where candidate input is required:
+
 ```python
 compiled_graph = workflow.compile(
-    checkpointer=memory, 
+    checkpointer=memory,
     interrupt_after=["ask_question"]
 )
 ```
 
 ### 4. Hydrate User Inputs into State & Resume
+
 Upon receiving user replies, fetch the checkpoint, write the payload, and resume:
+
 ```python
 # 1. Update state checkpoint
 compiled_graph.update_state(config, {"data": updated_data})
@@ -185,19 +190,23 @@ ai-interviewer/
 ## 🚀 Quick Start & Installation
 
 ### Prerequisites
-*   Python `3.10` or higher
-*   A Groq API key or Google Gemini API key
+
+- Python `3.10` or higher
+- A Groq API key or Google Gemini API key
 
 ### 1. Clone the Repository
+
 ```bash
 git clone https://github.com/your-username/ai-interviewer.git
 cd ai-interviewer
 ```
 
 ### 2. Set Up a Virtual Environment & Dependencies
+
 We recommend using `uv` or `venv` to manage your environment:
 
 Using standard `venv`:
+
 ```bash
 python -m venv .venv
 source .venv/bin/activate
@@ -205,6 +214,7 @@ pip install -r requirements.txt
 ```
 
 Using `uv` (faster):
+
 ```bash
 uv venv
 source .venv/bin/activate
@@ -212,17 +222,22 @@ uv pip install -r requirements.txt
 ```
 
 ### 3. Configure Environment Variables
+
 Create a `.env` file in the root of the project:
+
 ```env
 GROQ_API_KEY=your_groq_api_key_here
 # Optional: GEMINI_API_KEY=your_gemini_api_key_here
 ```
 
 ### 4. Run the Application
+
 Start the FastAPI server using Uvicorn:
+
 ```bash
 uvicorn main:app --reload
 ```
+
 Open your browser and navigate to **`http://localhost:8000`** to view the frontend interface.
 
 ---
@@ -230,66 +245,70 @@ Open your browser and navigate to **`http://localhost:8000`** to view the fronte
 ## 🔌 API Reference
 
 ### 1. Create a New Session
-*   **Endpoint**: `POST /sessions`
-*   **Request Body**:
-    ```json
-    {
-      "job_role": "React Developer",
-      "experience": 3
-    }
-    ```
-*   **Response**:
-    ```json
-    {
-      "sessionId": "4be7f394c8b04a4387d60980ff36b0fa",
-      "job_role": "React Developer",
-      "experience": 3,
-      "current_question_index": 0,
-      "questions": [
-        "Explain the virtual DOM and how React updates it.",
-        "What is the difference between useMemo and useCallback?"
-      ]
-    }
-    ```
+
+- **Endpoint**: `POST /sessions`
+- **Request Body**:
+  ```json
+  {
+  	"job_role": "React Developer",
+  	"experience": 3
+  }
+  ```
+- **Response**:
+  ```json
+  {
+  	"sessionId": "4be7f394c8b04a4387d60980ff36b0fa",
+  	"job_role": "React Developer",
+  	"experience": 3,
+  	"current_question_index": 0,
+  	"questions": [
+  		"Explain the virtual DOM and how React updates it.",
+  		"What is the difference between useMemo and useCallback?"
+  	]
+  }
+  ```
 
 ### 2. Submit Candidate Answer
-*   **Endpoint**: `POST /sessions/{session_id}/answers`
-*   **Request Body**:
-    ```json
-    {
-      "answer": "The virtual DOM is a lightweight copy of the real DOM..."
-    }
-    ```
-*   **Response**:
-    ```json
-    {
-      "question_idx": 0,
-      "question": "Explain the virtual DOM and how React updates it.",
-      "feedback": "Score: 9/10\nTechnical Accuracy: 9/10\nFeedback: Great description of diffing...",
-      "next_question_idx": 1,
-      "next_question": "What is the difference between useMemo and useCallback?"
-    }
-    ```
+
+- **Endpoint**: `POST /sessions/{session_id}/answers`
+- **Request Body**:
+  ```json
+  {
+  	"answer": "The virtual DOM is a lightweight copy of the real DOM..."
+  }
+  ```
+- **Response**:
+  ```json
+  {
+  	"question_idx": 0,
+  	"question": "Explain the virtual DOM and how React updates it.",
+  	"feedback": "Score: 9/10\nTechnical Accuracy: 9/10\nFeedback: Great description of diffing...",
+  	"next_question_idx": 1,
+  	"next_question": "What is the difference between useMemo and useCallback?"
+  }
+  ```
 
 ### 3. Get Session State
-*   **Endpoint**: `GET /sessions/{session_id}`
-*   **Response**: Returns the current state of the interview session including answers and feedback.
+
+- **Endpoint**: `GET /sessions/{session_id}`
+- **Response**: Returns the current state of the interview session including answers and feedback.
 
 ### 4. Get Final Assessment Report
-*   **Endpoint**: `GET /sessions/{session_id}/report`
-*   **Response**:
-    ```json
-    {
-      "final_report": "# Interview Report\n\n### Overall Assessment...\n..."
-    }
-    ```
+
+- **Endpoint**: `GET /sessions/{session_id}/report`
+- **Response**:
+  ```json
+  {
+  	"final_report": "# Interview Report\n\n### Overall Assessment...\n..."
+  }
+  ```
 
 ---
 
 ## 🛠️ Tech Stack & Dependencies
 
-*   **Backend Framework**: [FastAPI](https://fastapi.tiangolo.com/) - High-performance asynchronous Python web framework.
-*   **AI Agent Orchestration**: [LangGraph](https://langchain-ai.github.io/langgraph/) - Library for building stateful, multi-agent workflows.
-*   **LLM Providers**: [Groq](https://groq.com/) (Llama 3.3 70B) & [Google Gemini](https://ai.google.dev/) via [LangChain](https://www.langchain.com/).
-*   **Frontend**: HTML5, Vanilla JavaScript, [Tailwind CSS](https://tailwindcss.com/) (CDN), and [MarkedJS](https://marked.js.org/) for Markdown parsing.
-*   **State Validation**: [Pydantic v2](https://docs.pydantic.dev/) for data schemas.
+- **Backend Framework**: [FastAPI](https://fastapi.tiangolo.com/) - High-performance asynchronous Python web framework.
+- **AI Agent Orchestration**: [LangGraph](https://langchain-ai.github.io/langgraph/) - Library for building stateful, multi-agent workflows.
+- **LLM Providers**: [Groq](https://groq.com/) (Llama 3.3 70B) & [Google Gemini](https://ai.google.dev/) via [LangChain](https://www.langchain.com/).
+- **Frontend**: HTML5, Vanilla JavaScript, [Tailwind CSS](https://tailwindcss.com/) (CDN), and [MarkedJS](https://marked.js.org/) for Markdown parsing.
+- **State Validation**: [Pydantic v2](https://docs.pydantic.dev/) for data schemas.
