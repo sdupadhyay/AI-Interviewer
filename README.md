@@ -84,62 +84,7 @@ class InterviewState(TypedDict):
 
 Below is the workflow diagram showing how each LangGraph node reads or writes to this state schema:
 
-```mermaid
-graph TD
-    classDef nodeStyle fill:#fdfbf7,stroke:#895834,stroke-width:1.5px,color:#301d11;
-    classDef startEnd fill:#301d11,stroke:#301d11,color:#fff;
-    classDef interruptNode fill:#fff8f0,stroke:#d05020,stroke-width:2px,stroke-dasharray: 5 5;
 
-    START([START]):::startEnd
-    
-    subgraph Flow ["LangGraph Workflow Nodes"]
-        direction TB
-        N1["get_job_role_and_experience"]:::nodeStyle
-        N2["generate_questions<br/>(Sets initial data list & current_question_idx = 0)"]:::nodeStyle
-        N3["ask_question<br/>(Interrupt point - awaits HTTP answer)"]:::interruptNode
-        N4["advance_question_node<br/>(Increments current_question_idx)"]:::nodeStyle
-        N5{"should_continue?"}:::nodeStyle
-        N6["evaluate_all_answers<br/>(Concurrently scores all responses in data)"]:::nodeStyle
-        N7["generate_final_report<br/>(Compiles final_report)"]:::nodeStyle
-    end
-
-    END([END]):::startEnd
-
-    %% Relations
-    START --> N1
-    N1 --> N2
-    N2 --> N3
-    N3 --> N4
-    N4 --> N5
-    N5 -->|Yes: Continue| N3
-    N5 -->|No: Complete| N6
-    N6 --> N7
-    N7 --> END
-
-    %% State representation
-    subgraph State ["InterviewState Schema"]
-        direction TB
-        job_role["job_role: str"]
-        experience["experience: int"]
-        data["data: List[dict] <br/> [ { question, answer, feedback } ]"]
-        current_question_idx["current_question_idx: int"]
-        interview_complete["interview_complete: bool"]
-        final_report["final_report: str"]
-    end
-    style State fill:#fbfcf8,stroke:#b28151,stroke-width:2px;
-
-    %% Data flow mapping annotations
-    N1 -.->|reads| job_role
-    N1 -.->|reads| experience
-    N2 -.->|writes questions| data
-    N2 -.->|sets 0| current_question_idx
-    N3 -.->|interrupted for candidate answer| data
-    N4 -.->|increments| current_question_idx
-    N5 -.->|reads index & length| current_question_idx
-    N6 -.->|reads answers & writes feedback| data
-    N7 -.->|writes final assessment| final_report
-    N7 -.->|sets true| interview_complete
-```
 
 ### Trace Step-by-Step
 
