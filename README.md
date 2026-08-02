@@ -18,13 +18,17 @@ A stateful, portfolio-grade technical interviewing platform built with **FastAPI
 
 ### Screenshots
 
-| Configure Role & Experience     | Interactive Chat Session                   |
-| ------------------------------- | ------------------------------------------ |
-| _[Add Setup Screen Screenshot]_ | _[Add Active Interview Screen Screenshot]_ |
+| 1. Landing & Setup Screen | 2. Interview Commenced |
+| --- | --- |
+| ![Landing Page](./assets/image_1.png) | ![Interview Commenced](./assets/image_2.png) |
 
-| Detailed Evaluation & Report     |
-| -------------------------------- |
-| _[Add Report Screen Screenshot]_ |
+| 3. Submitting Answer & Feedback | 4. Progressing Through Interview |
+| --- | --- |
+| ![Answer & Feedback](./assets/image_3.png) | ![Progressing](./assets/image_4.png) |
+
+| 5. Final Assessment & Comprehensive Report |
+| --- |
+| ![Final Assessment Report](./assets/image_5.png) |
 
 ### Working Demo Video
 
