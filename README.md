@@ -89,7 +89,6 @@ Below is the workflow diagram showing how each LangGraph node reads or writes to
   <img src="./assets/workflow.png" alt="LangGraph Workflow" />
 </p>
 
-
 ### Trace Step-by-Step
 
 
