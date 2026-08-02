@@ -84,7 +84,7 @@ class InterviewState(TypedDict):
 
 Below is the workflow diagram showing how each LangGraph node reads or writes to this state schema:
 
-
+![LangGraph Workflow](./assets/workflow.png)
 
 ### Trace Step-by-Step
 
