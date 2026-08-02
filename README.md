@@ -25,7 +25,8 @@ A stateful, portfolio-grade technical interviewing platform built with **FastAPI
 
 | Detailed Evaluation & Report | Demo Video |
 | --- | --- |
-| *[Add Report Screen Screenshot]* | *[Add Demo Video or GIF Link]* |
+| *[Add Report Screen Screenshot]* | <video src="./assets/ai_intreview.mov" width="100%" controls><a href="./assets/ai_intreview.mov">Watch Demo Video</a></video> |
+
 
 ---
 
@@ -84,7 +85,10 @@ class InterviewState(TypedDict):
 
 Below is the workflow diagram showing how each LangGraph node reads or writes to this state schema:
 
-![LangGraph Workflow](./assets/workflow.png)
+<p align="center">
+  <img src="./assets/workflow.png" alt="LangGraph Workflow" />
+</p>
+
 
 ### Trace Step-by-Step
 
